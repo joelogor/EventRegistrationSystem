@@ -2,6 +2,7 @@ package com.internship.event_registration_system.services;
 
 import com.internship.event_registration_system.dtos.requests.EventRequest;
 import com.internship.event_registration_system.dtos.responses.EventResponse;
+import com.internship.event_registration_system.exceptions.DuplicateEventException;
 import com.internship.event_registration_system.exceptions.EventNotFoundException;
 import com.internship.event_registration_system.models.Event;
 import com.internship.event_registration_system.repositories.EventRepository;
@@ -21,6 +22,13 @@ public class EventService {
     }
 
     public EventResponse createEvent(EventRequest request) {
+        if (eventRepository.existsByTitleAndEventDateAndLocation(
+                request.getTitle(),
+                request.getEventDate(),
+                request.getLocation())) {
+
+            throw new DuplicateEventException("Event already exists");
+        }
         Event event = new Event();
         event.setTitle(request.getTitle());
         event.setDescription(request.getDescription());
@@ -45,6 +53,9 @@ public class EventService {
         List<EventResponse> responses = new ArrayList<>();
 
         List<Event> events = eventRepository.findAll();
+        if (events.isEmpty()) {
+            throw new EventNotFoundException("No events found");
+        }
 
         for (Event event : events) {
 

@@ -20,7 +20,7 @@ public class EventRequest {
     private String description;
     @NotBlank(message = "Location is required")
     private String location;
-    @Future
+    @Future(message = "Event date must be in the future")
     @NotNull(message = "Event date required")
     private LocalDateTime eventDate;
     @NotNull(message = "Capacity field is required")
